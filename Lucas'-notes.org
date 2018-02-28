@@ -1,0 +1,658 @@
+* lpaggreg has now its own package
+** General idea (based on the example below)
+
+1. Get the trace and obtain a microscopic trace
+2. Create the microscopic object with pjdump2micro
+3. Then call the oaggregate function
+4. User the omacro function to get a trace
+
+** Dependencies
+
+These are the dependencies to get lpaggregr installed.
+
+#+begin_src R :results output :session :exports both
+install.packages(c("Rcpp",
+                   "RcppArmadillo",
+                   "sqldf",
+                   "dplyr",
+                   "ggplot2",
+                   "reshape2",
+                   "RColorBrewer",
+                   "digest",
+                   "treemap",
+                   "gplots"));
+#+end_src
+
+** Installation procedure
+*** Installation
+
+The R package is available here:
+https://github.com/dosimont/lpaggregr
+
+There is no need to install the original lpaggreg library.
+
+#+begin_src R :results output :session :exports both
+library(devtools);
+install_github("dosimont/lpaggregr", force=TRUE);
+#+end_src
+
+#+RESULTS:
+#+begin_example
+Downloading GitHub repo dosimont/lpaggregr@master
+from URL https://api.github.com/repos/dosimont/lpaggregr/zipball/master
+Installing lpaggregr
+trying URL 'https://cran.rstudio.com/src/contrib/digest_0.6.15.tar.gz'
+Content type 'application/x-gzip' length 122095 bytes (119 KB)
+==================================================
+downloaded 119 KB
+
+Installing digest
+'/usr/lib/R/bin/R' --no-site-file --no-environ --no-save --no-restore --quiet  \
+  CMD INSTALL '/tmp/Rtmpa8G9pr/devtools2b381de9a55b/digest'  \
+  --library='/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4' --install-tests
+
+,* installing *source* package ‘digest’ ...
+,** package ‘digest’ successfully unpacked and MD5 sums checked
+,** libs
+gcc -std=gnu99 -I/usr/share/R/include -DNDEBUG      -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g  -c aes.c -o aes.o
+gcc -std=gnu99 -I/usr/share/R/include -DNDEBUG      -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g  -c crc32.c -o crc32.o
+gcc -std=gnu99 -I/usr/share/R/include -DNDEBUG      -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g  -c digest.c -o digest.o
+gcc -std=gnu99 -I/usr/share/R/include -DNDEBUG      -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g  -c init.c -o init.o
+gcc -std=gnu99 -I/usr/share/R/include -DNDEBUG      -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g  -c md5.c -o md5.o
+gcc -std=gnu99 -I/usr/share/R/include -DNDEBUG      -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g  -c pmurhash.c -o pmurhash.o
+gcc -std=gnu99 -I/usr/share/R/include -DNDEBUG      -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g  -c raes.c -o raes.o
+gcc -std=gnu99 -I/usr/share/R/include -DNDEBUG      -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g  -c sha1.c -o sha1.o
+gcc -std=gnu99 -I/usr/share/R/include -DNDEBUG      -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g  -c sha2.c -o sha2.o
+gcc -std=gnu99 -I/usr/share/R/include -DNDEBUG      -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g  -c sha256.c -o sha256.o
+gcc -std=gnu99 -I/usr/share/R/include -DNDEBUG      -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g  -c xxhash.c -o xxhash.o
+gcc -std=gnu99 -shared -L/usr/lib/R/lib -Wl,-z,relro -o digest.so aes.o crc32.o digest.o init.o md5.o pmurhash.o raes.o sha1.o sha2.o sha256.o xxhash.o -L/usr/lib/R/lib -lR
+installing to /home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/digest/libs
+,** R
+,** inst
+,** tests
+,** preparing package for lazy loading
+,** help
+,*** installing help indices
+,** building package indices
+,** installing vignettes
+,** testing if installed package can be loaded
+,* DONE (digest)
+'/usr/lib/R/bin/R' --no-site-file --no-environ --no-save --no-restore --quiet  \
+  CMD INSTALL  \
+'/tmp/Rtmpa8G9pr/devtools2b385ffef00a/dosimont-lpaggregr-e3cbf58' \
+  --library='/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4' --install-tests
+
+,* installing *source* package ‘lpaggregr’ ...
+,** libs
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c RcppExports.cpp -o RcppExports.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c complexity.cpp -o complexity.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c daggregation.cpp -o daggregation.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c daggregationn.cpp -o daggregationn.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c dpartition.cpp -o dpartition.o
+dpartition.cpp:8:6: warning: ‘bool lpaggreg::operator==(lpaggreg::DPart&, lpaggreg::DPart&)’ has not been declared within lpaggreg
+ bool lpaggreg::operator==(lpaggreg::DPart &dpart1, lpaggreg::DPart &dpart2)
+      ^~~~~~~~
+In file included from dpartition.cpp:1:0:
+dpartition.h:23:21: note: only here as a friend
+         friend bool operator==(DPart &dpart1, DPart &dpart2);
+                     ^~~~~~~~
+dpartition.cpp:13:6: warning: ‘bool lpaggreg::operator!=(lpaggreg::DPart&, lpaggreg::DPart&)’ has not been declared within lpaggreg
+ bool lpaggreg::operator!=(lpaggreg::DPart &dpart1, lpaggreg::DPart &dpart2)
+      ^~~~~~~~
+In file included from dpartition.cpp:1:0:
+dpartition.h:24:21: note: only here as a friend
+         friend bool operator!=(DPart &dpart1, DPart &dpart2);
+                     ^~~~~~~~
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c dpartitioner.cpp -o dpartitioner.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c dqualities.cpp -o dqualities.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c dvalues.cpp -o dvalues.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c dvaluesn.cpp -o dvaluesn.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c haggregation.cpp -o haggregation.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c haggregationn.cpp -o haggregationn.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c hpartition.cpp -o hpartition.o
+hpartition.cpp:24:6: warning: ‘bool lpaggreg::operator==(lpaggreg::HPart&, lpaggreg::HPart&)’ has not been declared within lpaggreg
+ bool lpaggreg::operator==(lpaggreg::HPart &hpart1, lpaggreg::HPart &hpart2)
+      ^~~~~~~~
+In file included from hpartition.cpp:1:0:
+hpartition.h:23:21: note: only here as a friend
+         friend bool operator==(HPart &hpart1, HPart &hpart2);
+                     ^~~~~~~~
+hpartition.cpp:29:6: warning: ‘bool lpaggreg::operator!=(lpaggreg::HPart&, lpaggreg::HPart&)’ has not been declared within lpaggreg
+ bool lpaggreg::operator!=(lpaggreg::HPart &hpart1, lpaggreg::HPart &hpart2)
+      ^~~~~~~~
+In file included from hpartition.cpp:1:0:
+hpartition.h:24:21: note: only here as a friend
+         friend bool operator!=(HPart &hpart1, HPart &hpart2);
+                     ^~~~~~~~
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c hpartitioner.cpp -o hpartitioner.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c hqualities.cpp -o hqualities.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c hvalues.cpp -o hvalues.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c hvaluesn.cpp -o hvaluesn.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c lpaggregr.cpp -o lpaggregr.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c oaggregation.cpp -o oaggregation.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c oaggregationn.cpp -o oaggregationn.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c opartition.cpp -o opartition.o
+opartition.cpp:72:6: warning: ‘bool lpaggreg::operator==(lpaggreg::OPart&, lpaggreg::OPart&)’ has not been declared within lpaggreg
+ bool lpaggreg::operator==(lpaggreg::OPart &opart1, lpaggreg::OPart &opart2)
+      ^~~~~~~~
+In file included from opartition.cpp:1:0:
+opartition.h:24:21: note: only here as a friend
+         friend bool operator==(OPart &opart1, OPart &opart2);
+                     ^~~~~~~~
+opartition.cpp:77:6: warning: ‘bool lpaggreg::operator!=(lpaggreg::OPart&, lpaggreg::OPart&)’ has not been declared within lpaggreg
+ bool lpaggreg::operator!=(lpaggreg::OPart &opart1, lpaggreg::OPart &opart2)
+      ^~~~~~~~
+In file included from opartition.cpp:1:0:
+opartition.h:25:21: note: only here as a friend
+         friend bool operator!=(OPart &opart1, OPart &opart2);
+                     ^~~~~~~~
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c opartitioner.cpp -o opartitioner.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c oqualities.cpp -o oqualities.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c ovalues.cpp -o ovalues.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c ovaluesn.cpp -o ovaluesn.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c partition.cpp -o partition.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c partitioner.cpp -o partitioner.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c qualities.cpp -o qualities.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c quality.cpp -o quality.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c tradeoff.cpp -o tradeoff.o
+g++ -std=gnu++11 -I/usr/share/R/include -DNDEBUG -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/Rcpp/include" -I"/home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/RcppArmadillo/include" -fopenmp  -fpic  -g -O2 -fdebug-prefix-map=/build/r-base-3.4.3=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g -c uppertriangularmatrix.cpp -o uppertriangularmatrix.o
+g++ -std=gnu++11 -shared -L/usr/lib/R/lib -Wl,-z,relro -o lpaggregr.so RcppExports.o complexity.o daggregation.o daggregationn.o dpartition.o dpartitioner.o dqualities.o dvalues.o dvaluesn.o haggregation.o haggregationn.o hpartition.o hpartitioner.o hqualities.o hvalues.o hvaluesn.o lpaggregr.o oaggregation.o oaggregationn.o opartition.o opartitioner.o oqualities.o ovalues.o ovaluesn.o partition.o partitioner.o qualities.o quality.o tradeoff.o uppertriangularmatrix.o -fopenmp -llapack -lblas -lgfortran -lm -lquadmath -L/usr/lib/R/lib -lR
+installing to /home/schnorr/R/x86_64-pc-linux-gnu-library/3.4/lpaggregr/libs
+,** R
+,** preparing package for lazy loading
+,** help
+No man pages found in package  ‘lpaggregr’
+,*** installing help indices
+,** building package indices
+,** testing if installed package can be loaded
+,* DONE (lpaggregr)
+#+end_example
+*** Check if lpaggreg functions are available from R
+
+Just check if the main functions are available.
+
+#+begin_src R :results output :session :exports both
+library(lpaggregr);
+oaggregate
+haggregate
+daggregate
+#+end_src
+
+#+RESULTS:
+#+begin_example
+function (micro, th)
+{
+    .Call(`_lpaggregr_oaggregate`, micro, th)
+}
+<environment: namespace:lpaggregr>
+function (micro, h, th)
+{
+    .Call(`_lpaggregr_haggregate`, micro, h, th)
+}
+<environment: namespace:lpaggregr>
+function (micro, h, th)
+{
+    .Call(`_lpaggregr_daggregate`, micro, h, th)
+}
+<environment: namespace:lpaggregr>
+#+end_example
+
+The difference bettwen these functions is that oaggregate is
+"ordered", and haggregation is the "hierarchy". For the oaggregate
+function, the hierarchy is not necessary.
+** Let's try =oaggregate= (without the hierarchy for a simple temporal aggregation)
+
+Input (micro):
+- There is a list with two objects
+  - First object called =data= is a matrix with three dimensions of numeric
+    - =Space=: It corresponds to the leaves of the hierarchy (for example,
+      they are the elements that have states)
+    - =Type=: It corresponds to the types of states that one leave might
+      have (for example, Idle, Run, DGEMM)
+    - =Time=: It corresponds to the time slices
+    - The order of objects is important
+  - Second object called =hierarchy= is a named list of numeric
+    - The name of each position is the name of the containers
+    - The value of each position is the index of the parent container
+      in this same list.
+
+This object should given to the =oaggregate=.
+
+The smaller the =th=, more precise is the value of p, giving you more
+partitions. But it takes more computational time.
+
+#+begin_src R :results output :session :exports both
+th <- 0.001;
+odf <- oaggregate(micro$data, th);
+#+end_src
+
+#+RESULTS:
+: Error in oaggregate(micro$data, th) : object 'micro' not found
+
+Output (odf)
+- It is an object with four values
+  - =Qualities=: data.frame with three variables (columns) - Parameter,
+    Gain (Complexity Reduction), Loss (Information Loss). There is a
+    plot in the example. The Parameter contains the different and
+    interesting values of P, for each P there is a different
+    partition.
+  - =Partitions=: It is a data.frame that points you to the coordinates
+    (Partition, Start, End) of the microscopic model where you should
+    look and AGGREGATE. So, it is up to you to aggregate. Taking into
+    account, the =example_nemo_counter.R=, the odf$Partition == 0 points
+    you to 11 (Start) and 12 (End) saying that you should aggregate
+    these two time slices into you using the _average_ because the
+    aggregation algorithm considers the average.
+  - =POpt=: This is the optimal P, which is calculated based on a
+    heuristic given by Damien that provides the best tradeoff between
+    Gain/Loss. It is the closest calculated parameter to the ideal P,
+    which is basically the maximum complexity reduction with the
+    minimal information loss. POpt is an approximation because Damien
+    is using the Euclidean distance between such an ideal P to one of
+    the calculated Ps.
+  - =AUC=: It is the surface under the curve created with the Gain/Loss
+    values of the =Qualities= object. The surface should be always
+    larger than 0.5 (up to a maximum of 1) because the aggregation
+    algorithm will never give a surface smaller than such value
+    because it is pointless. The larger this value, more optimal is
+    the aggregation. Damien has NOT normalized the calculated surface
+    from 0.5 to 1.0 to be represented in AUC from 0 to 1 (normalize)
+    because it would be pointless.
+** Reproduce Damien's example
+*** Input data is here
+
+Note that the data we are using below is available at:
+https://github.com/dosimont/lpaggreg
+Just clone it.
+
+#+begin_src shell :results output
+find ~/misc/lpaggreg/R | grep bz2$
+cd ~/misc/lpaggreg/R
+tar xfvj nemo.exe.128tasks.chop1.clustered.counters-only.pjdump.tar.bz2
+#+end_src
+
+#+RESULTS:
+: /home/schnorr/misc/lpaggreg/R/nemo.exe.128tasks.chop1.clustered.counters-only.pjdump.tar.bz2
+: nemo.exe.128tasks.chop1.clustered.counters-only.pjdump
+
+#+begin_src shell :results output
+cd ~/misc/lpaggreg/R
+head nemo.exe.128tasks.chop1.clustered.counters-only.pjdump
+du -hs nemo.exe.128tasks.chop1.clustered.counters-only.pjdump
+#+end_src
+
+#+RESULTS:
+#+begin_example
+Container, 0, 0, 0, 13.6782, 13.6782, 0
+Container, 0, ROOT, 0, 13.6782, 13.6782, root
+Container, root, NODE, 0, 13.6782, 13.6782, node-8
+Container, node-8, CPU, 0, 13.6782, 13.6782, cpu-128
+Container, cpu-128, APPLICATION, 0.00826732, 13.6782, 13.6699, 128.1
+Container, 128.1, TASK, 0.00826732, 13.6782, 13.6699, 128.1.128
+Container, 128.1.128, THREAD, 0.00826732, 13.6782, 13.6699, 128.1.128.1
+Variable, 128.1.128.1, Active hardware counter set, 4.524316, 9.537158, 5.012842, 1.000000
+Variable, 128.1.128.1, Active hardware counter set, 9.537158, 13.678209, 4.141051, 2.000000
+Variable, 128.1.128.1, Active hardware counter set, 13.678209, 13.678209, 0.000000, 0.000000
+172M    nemo.exe.128tasks.chop1.clustered.counters-only.pjdump
+#+end_example
+*** Create the microscopic data using =parsepjdump= and =pjdump2micro=
+
+#+begin_src R :results output :session :exports both
+t <- parsepjdump("~/misc/lpaggreg/R/nemo.exe.128tasks.chop1.clustered.counters-only.pjdump")
+#+end_src
+
+#+RESULTS:
+: Warning message:
+: In parsepjdump("~/misc/lpaggreg/R/nemo.exe.128tasks.chop1.clustered.counters-only.pjdump") :
+:   NAs introduced by coercion
+
+Check t
+
+#+begin_src R :results output :session :exports both
+str(t)
+#+end_src
+
+#+RESULTS:
+#+begin_example
+List of 2
+ $ data     :'data.frame':    1675685 obs. of  8 variables:
+  ..$ Nature    : Factor w/ 2 levels "Container","Variable": 2 2 2 2 2 2 2 2 2 2 ...
+  ..$ ResourceId: Factor w/ 522 levels "0","1.1","1.1.1",..: 100 100 100 100 100 100 100 100 100 100 ...
+  ..$ Type      : Factor w/ 25 levels "(PAPI_BR_CN) Cond branch",..: 19 19 19 5 5 5 5 5 5 5 ...
+  ..$ Start     : num [1:1675685] 4.52 9.54 13.68 4.52 4.53 ...
+  ..$ End       : num [1:1675685] 9.54 13.68 13.68 4.53 4.53 ...
+  ..$ Duration  : num [1:1675685] 5.012842 4.141051 0 0.004377 0.000278 ...
+  ..$ Depth     : Factor w/ 1090846 levels "0","0.000000",..: 3 316107 2 2 342535 195715 58542 342580 729003 630273 ...
+  ..$ Value     : num [1:1675685] 1 2 0 0 210787 ...
+ $ resources:'data.frame':    522 obs. of  2 variables:
+  ..$ ResourceId: Factor w/ 1090846 levels "0","0.000000",..: 1 1090846 1090845 1090742 107206 107207 107208 1090741 103545 103546 ...
+  ..$ ParentId  : Factor w/ 522 levels "0","1.1","1.1.1",..: 1 1 522 521 418 98 99 521 417 95 ...
+#+end_example
+
+This in fact is the Paje trace. So, Damien let us at this point to
+filter the Paje trace. Note that this function that creates t is a
+list of 2, so, the first object (data) contains the temporal data
+while the second one (resources) has the hierarchy.
+
+So, there is a function that transform such a =t= into the microscopic
+model (see below). There are three parameters: the first one is the =t=
+object; the second one is the number of slices, and the third one
+(defaults to "States") can be either "States" or "Counters" (counters
+is fact is a kind of variables that are countable, so from the trace
+in fact the data is filtered out of "Variable" type. This is a fourth
+parameter that is called =enable_hierarchy= (defaults to TRUE) to let us
+indicate the absence of the hierarchy in the trace.
+
+#+begin_src R :results output :session :exports both
+t$data %>%
+    filter(Type %in% c('(PAPI_TOT_INS) Instr completed', '(PAPI_TOT_CYC) Total cycles')) -> t$data;
+micro = pjdump2micro (t, 20, "Counter");
+#+end_src
+
+#+RESULTS:
+#+begin_example
+# A tibble: 477,844 x 8
+# Groups:   ResourceId, Type [256]
+     Nature  ResourceId                           Type Start      End
+     <fctr>      <fctr> <fctr>    <dbl>    <dbl>
+ 1 Variable 128.1.128.1 (PAPI_TOT_INS) Instr completed 0.008267 0.009012
+ 2 Variable 128.1.128.1 (PAPI_TOT_INS) Instr completed 0.009012 0.010369
+ 3 Variable 128.1.128.1 (PAPI_TOT_INS) Instr completed 0.010369 0.012328
+ 4 Variable 128.1.128.1 (PAPI_TOT_INS) Instr completed 0.012328 0.019090
+ 5 Variable 128.1.128.1 (PAPI_TOT_INS) Instr completed 0.019090 0.029200
+ 6 Variable 128.1.128.1 (PAPI_TOT_INS) Instr completed 0.029200 0.039308
+ 7 Variable 128.1.128.1 (PAPI_TOT_INS) Instr completed 0.039308 0.049402
+ 8 Variable 128.1.128.1 (PAPI_TOT_INS) Instr completed 0.049402 0.059480
+ 9 Variable 128.1.128.1 (PAPI_TOT_INS) Instr completed 0.059480 0.069552
+10 Variable 128.1.128.1 (PAPI_TOT_INS) Instr completed 0.069552 0.079652
+# ... with 477,834 more rows, and 3 more variables: Duration <dbl>,
+#   Depth <fctr>, Value <dbl>
+#+end_example
+
+This is the microscopic object (see detailed description above):
+
+#+begin_src R :results output :session :exports both
+str(micro)
+#+end_src
+
+#+RESULTS:
+: List of 2
+:  $ data     : num [1:128, 1:2, 1:20] 0.000381 0.00038 0.000379 0.000376 0.000377 ...
+:   ..- attr(*, "dimnames")=List of 3
+:   .. ..$ Space: chr [1:128] "1.1.1.1" "10.1.10.1" "100.1.100.1" "101.1.101.1" ...
+:   .. ..$ Type : chr [1:2] "(PAPI_TOT_CYC) Total cycles" "(PAPI_TOT_INS) Instr completed"
+:   .. ..$ Time : chr [1:20] "1" "2" "3" "4" ...
+:  $ hierarchy: Named num [1:522] 520 518 516 514 512 510 508 506 504 502 ...
+:   ..- attr(*, "names")= chr [1:522] "1.1.1.1" "10.1.10.1" "100.1.100.1" "101.1.101.1" ...
+
+#+begin_src R :results output :session :exports both
+class(micro$data)
+micro$data %>% head
+micro$data %>% summary
+#+end_src
+
+#+RESULTS:
+: [1] "array"
+: [1] 0.0003813799 0.0003803059 0.0003787016 0.0003761285 0.0003772420
+: [6] 0.0003771771
+:      Min.   1st Qu.    Median      Mean   3rd Qu.      Max.
+: 0.0002546 0.0003863 0.0003918 0.0003906 0.0003935 0.0004751
+
+*** Aggregate!
+
+Let's do oaggregate (without the hierarchy).
+
+#+begin_src R :results output :session :exports both
+system.time({
+    odf <- oaggregate(micro$data, th = 0.001);
+});
+#+end_src
+
+#+RESULTS:
+:    user  system elapsed
+:   0.011   0.000   0.012
+
+#+begin_src R :results output :session :exports both
+str(odf)
+#+end_src
+
+#+RESULTS:
+#+begin_example
+List of 4
+ $ Partitions:'data.frame':    149 obs. of  5 variables:
+  ..$ Parameter: num [1:149] 0 0 0 0 0 0 0 0 0 0 ...
+  ..$ Start    : int [1:149] 1 2 3 4 5 6 7 8 9 10 ...
+  ..$ End      : int [1:149] 1 2 3 4 5 6 7 8 9 10 ...
+  ..$ Gain     : num [1:149] 0 0 0 0 0 0 0 0 0 0 ...
+  ..$ Loss     : num [1:149] 0 0 0 0 0 0 0 0 0 0 ...
+ $ Qualities :'data.frame':    11 obs. of  3 variables:
+  ..$ Parameter: num [1:11] 0 0.174 0.175 0.213 0.258 ...
+  ..$ Gain     : num [1:11] 0 0.0223 0.0452 0.0683 0.0925 ...
+  ..$ Loss     : num [1:11] 0 0.00467 0.00951 0.01572 0.02412 ...
+ $ POpt      : num 0.496
+ $ AUC       : num 0.574
+#+end_example
+
+That's great.
+
+*** Check contents of the aggregated object
+
+We need to transform this into a visualization.
+
+#+begin_src R :results output :session :exports both
+odf
+#+end_src
+
+#+RESULTS:
+#+begin_example
+$Partitions
+    Parameter Start End       Gain        Loss
+1   0.0000000     1   1 0.00000000 0.000000000
+2   0.0000000     2   2 0.00000000 0.000000000
+3   0.0000000     3   3 0.00000000 0.000000000
+4   0.0000000     4   4 0.00000000 0.000000000
+5   0.0000000     5   5 0.00000000 0.000000000
+6   0.0000000     6   6 0.00000000 0.000000000
+7   0.0000000     7   7 0.00000000 0.000000000
+8   0.0000000     8   8 0.00000000 0.000000000
+9   0.0000000     9   9 0.00000000 0.000000000
+10  0.0000000    10  10 0.00000000 0.000000000
+11  0.0000000    11  11 0.00000000 0.000000000
+12  0.0000000    12  12 0.00000000 0.000000000
+13  0.0000000    13  13 0.00000000 0.000000000
+14  0.0000000    14  14 0.00000000 0.000000000
+15  0.0000000    15  15 0.00000000 0.000000000
+16  0.0000000    16  16 0.00000000 0.000000000
+17  0.0000000    17  17 0.00000000 0.000000000
+18  0.0000000    18  18 0.00000000 0.000000000
+19  0.0000000    19  19 0.00000000 0.000000000
+20  0.0000000    20  20 0.00000000 0.000000000
+21  0.1738281     1   1 0.00000000 0.000000000
+22  0.1738281     2   2 0.00000000 0.000000000
+23  0.1738281     3   3 0.00000000 0.000000000
+24  0.1738281     4   4 0.00000000 0.000000000
+25  0.1738281     5   5 0.00000000 0.000000000
+26  0.1738281     6   6 0.00000000 0.000000000
+27  0.1738281     7   7 0.00000000 0.000000000
+28  0.1738281     8   8 0.00000000 0.000000000
+29  0.1738281     9   9 0.00000000 0.000000000
+30  0.1738281    10  10 0.00000000 0.000000000
+31  0.1738281    11  12 0.02234490 0.004670556
+32  0.1738281    13  13 0.00000000 0.000000000
+33  0.1738281    14  14 0.00000000 0.000000000
+34  0.1738281    15  15 0.00000000 0.000000000
+35  0.1738281    16  16 0.00000000 0.000000000
+36  0.1738281    17  17 0.00000000 0.000000000
+37  0.1738281    18  18 0.00000000 0.000000000
+38  0.1738281    19  19 0.00000000 0.000000000
+39  0.1738281    20  20 0.00000000 0.000000000
+40  0.1748047     1   1 0.00000000 0.000000000
+41  0.1748047     2   2 0.00000000 0.000000000
+42  0.1748047     3   3 0.00000000 0.000000000
+43  0.1748047     4   4 0.00000000 0.000000000
+44  0.1748047     5   5 0.00000000 0.000000000
+45  0.1748047     6   6 0.00000000 0.000000000
+46  0.1748047     7   7 0.00000000 0.000000000
+47  0.1748047     8   8 0.00000000 0.000000000
+48  0.1748047     9   9 0.00000000 0.000000000
+49  0.1748047    10  10 0.00000000 0.000000000
+50  0.1748047    11  12 0.02234490 0.004670556
+51  0.1748047    13  13 0.00000000 0.000000000
+52  0.1748047    14  14 0.00000000 0.000000000
+53  0.1748047    15  16 0.02290058 0.004844081
+54  0.1748047    17  17 0.00000000 0.000000000
+55  0.1748047    18  18 0.00000000 0.000000000
+56  0.1748047    19  19 0.00000000 0.000000000
+57  0.1748047    20  20 0.00000000 0.000000000
+58  0.2128906     1   1 0.00000000 0.000000000
+59  0.2128906     2   2 0.00000000 0.000000000
+60  0.2128906     3   3 0.00000000 0.000000000
+61  0.2128906     4   4 0.00000000 0.000000000
+62  0.2128906     5   5 0.00000000 0.000000000
+63  0.2128906     6   7 0.02304154 0.006203497
+64  0.2128906     8   8 0.00000000 0.000000000
+65  0.2128906     9   9 0.00000000 0.000000000
+66  0.2128906    10  10 0.00000000 0.000000000
+67  0.2128906    11  12 0.02234490 0.004670556
+68  0.2128906    13  13 0.00000000 0.000000000
+69  0.2128906    14  14 0.00000000 0.000000000
+70  0.2128906    15  16 0.02290058 0.004844081
+71  0.2128906    17  17 0.00000000 0.000000000
+72  0.2128906    18  18 0.00000000 0.000000000
+73  0.2128906    19  19 0.00000000 0.000000000
+74  0.2128906    20  20 0.00000000 0.000000000
+75  0.2578125     1   1 0.00000000 0.000000000
+76  0.2578125     2   2 0.00000000 0.000000000
+77  0.2578125     3   3 0.00000000 0.000000000
+78  0.2578125     4   4 0.00000000 0.000000000
+79  0.2578125     5   5 0.00000000 0.000000000
+80  0.2578125     6   7 0.02304154 0.006203497
+81  0.2578125     8   8 0.00000000 0.000000000
+82  0.2578125     9  10 0.02426156 0.008399776
+83  0.2578125    11  12 0.02234490 0.004670556
+84  0.2578125    13  13 0.00000000 0.000000000
+85  0.2578125    14  14 0.00000000 0.000000000
+86  0.2578125    15  16 0.02290058 0.004844081
+87  0.2578125    17  17 0.00000000 0.000000000
+88  0.2578125    18  18 0.00000000 0.000000000
+89  0.2578125    19  19 0.00000000 0.000000000
+90  0.2578125    20  20 0.00000000 0.000000000
+91  0.2802734     1   1 0.00000000 0.000000000
+92  0.2802734     2   2 0.00000000 0.000000000
+93  0.2802734     3   3 0.00000000 0.000000000
+94  0.2802734     4   4 0.00000000 0.000000000
+95  0.2802734     5   8 0.09121221 0.032665945
+96  0.2802734     9  10 0.02426156 0.008399776
+97  0.2802734    11  12 0.02234490 0.004670556
+98  0.2802734    13  13 0.00000000 0.000000000
+99  0.2802734    14  14 0.00000000 0.000000000
+100 0.2802734    15  16 0.02290058 0.004844081
+101 0.2802734    17  17 0.00000000 0.000000000
+102 0.2802734    18  18 0.00000000 0.000000000
+103 0.2802734    19  19 0.00000000 0.000000000
+104 0.2802734    20  20 0.00000000 0.000000000
+105 0.4228516     1   1 0.00000000 0.000000000
+106 0.4228516     2   2 0.00000000 0.000000000
+107 0.4228516     3   3 0.00000000 0.000000000
+108 0.4228516     4   4 0.00000000 0.000000000
+109 0.4228516     5   8 0.09121221 0.032665945
+110 0.4228516     9  10 0.02426156 0.008399776
+111 0.4228516    11  12 0.02234490 0.004670556
+112 0.4228516    13  13 0.00000000 0.000000000
+113 0.4228516    14  14 0.00000000 0.000000000
+114 0.4228516    15  16 0.02290058 0.004844081
+115 0.4228516    17  17 0.00000000 0.000000000
+116 0.4228516    18  19 0.02414047 0.017627835
+117 0.4228516    20  20 0.00000000 0.000000000
+118 0.4248047     1   2 0.02331432 0.017201562
+119 0.4248047     3   3 0.00000000 0.000000000
+120 0.4248047     4   4 0.00000000 0.000000000
+121 0.4248047     5   8 0.09121221 0.032665945
+122 0.4248047     9  10 0.02426156 0.008399776
+123 0.4248047    11  12 0.02234490 0.004670556
+124 0.4248047    13  13 0.00000000 0.000000000
+125 0.4248047    14  14 0.00000000 0.000000000
+126 0.4248047    15  16 0.02290058 0.004844081
+127 0.4248047    17  17 0.00000000 0.000000000
+128 0.4248047    18  19 0.02414047 0.017627835
+129 0.4248047    20  20 0.00000000 0.000000000
+130 0.4550781     1   2 0.02331432 0.017201562
+131 0.4550781     3   3 0.00000000 0.000000000
+132 0.4550781     4   4 0.00000000 0.000000000
+133 0.4550781     5   8 0.09121221 0.032665945
+134 0.4550781     9  10 0.02426156 0.008399776
+135 0.4550781    11  12 0.02234490 0.004670556
+136 0.4550781    13  13 0.00000000 0.000000000
+137 0.4550781    14  17 0.08991254 0.060773123
+138 0.4550781    18  19 0.02414047 0.017627835
+139 0.4550781    20  20 0.00000000 0.000000000
+140 0.4960938     1   2 0.02331432 0.017201562
+141 0.4960938     3   3 0.00000000 0.000000000
+142 0.4960938     4   4 0.00000000 0.000000000
+143 0.4960938     5   8 0.09121221 0.032665945
+144 0.4960938     9  10 0.02426156 0.008399776
+145 0.4960938    11  12 0.02234490 0.004670556
+146 0.4960938    13  13 0.00000000 0.000000000
+147 0.4960938    14  17 0.08991254 0.060773123
+148 0.4960938    18  20 0.05666824 0.049572621
+149 0.5449219     1  20 1.00000000 1.000000000
+
+$Qualities
+   Parameter       Gain        Loss
+1  0.0000000 0.00000000 0.000000000
+2  0.1738281 0.02234490 0.004670556
+3  0.1748047 0.04524548 0.009514637
+4  0.2128906 0.06828702 0.015718134
+5  0.2578125 0.09254857 0.024117910
+6  0.2802734 0.16071925 0.050580359
+7  0.4228516 0.18485972 0.068208194
+8  0.4248047 0.20817404 0.085409756
+9  0.4550781 0.27518600 0.141338797
+10 0.4960938 0.30771377 0.173283584
+11 0.5449219 1.00000000 1.000000000
+
+$POpt
+[1] 0.4960938
+
+$AUC
+[1] 0.5744023
+#+end_example
+*** From the aggregated object to the visualization
+
+We need to correlate the original microscopic trace with the
+aggregated object.
+
+#+begin_src R :results output graphics :file (org-babel-temp-file "figure" ".png") :exports both :width 600 :height 400 :session
+t <- oplot_stacked_state(omacro(odf$Partitions, micro, odf$POpt))
+t;
+#+end_src
+
+#+RESULTS:
+[[file:/tmp/babel-110289Z1/figure11028QSB.png]]
+
+But this is already the graphical object. I need actually the data
+behind it, which is basically the _reduced_ microscopic trace. This is
+done by the =omacro= function, like this.
+
+#+begin_src R :results output :session :exports both
+omacro(odf$Partitions, micro, odf$POpt) %>%
+    as_tibble()
+#+end_src
+
+#+RESULTS:
+#+begin_example
+# A tibble: 2,304 x 5
+         Space                        Type Start   End value
+        <fctr>                      <fctr> <dbl> <dbl>        <dbl>
+ 1     1.1.1.1 (PAPI_TOT_CYC) Total cycles     1     2 0.0003863372
+ 2   10.1.10.1 (PAPI_TOT_CYC) Total cycles     1     2 0.0003853766
+ 3 100.1.100.1 (PAPI_TOT_CYC) Total cycles     1     2 0.0003852537
+ 4 101.1.101.1 (PAPI_TOT_CYC) Total cycles     1     2 0.0003840174
+ 5 102.1.102.1 (PAPI_TOT_CYC) Total cycles     1     2 0.0003845789
+ 6 103.1.103.1 (PAPI_TOT_CYC) Total cycles     1     2 0.0003844935
+ 7 104.1.104.1 (PAPI_TOT_CYC) Total cycles     1     2 0.0003804523
+ 8 105.1.105.1 (PAPI_TOT_CYC) Total cycles     1     2 0.0003830127
+ 9 106.1.106.1 (PAPI_TOT_CYC) Total cycles     1     2 0.0003845569
+10 107.1.107.1 (PAPI_TOT_CYC) Total cycles     1     2 0.0003828905
+# ... with 2,294 more rows
+#+end_example
