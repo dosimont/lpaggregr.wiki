@@ -262,21 +262,21 @@ Output (odf)
 *** Input data is here
 
 Note that the data we are using below is available at:
-https://github.com/dosimont/lpaggreg
+https://github.com/dosimont/lpaggregr-example
 Just clone it.
 
 #+begin_src shell :results output
-find ~/misc/lpaggreg/R | grep bz2$
-cd ~/misc/lpaggreg/R
+find ~/misc/lpaggregr-example/ | grep bz2$
+cd ~/misc/lpaggregr-example
 tar xfvj nemo.exe.128tasks.chop1.clustered.counters-only.pjdump.tar.bz2
 #+end_src
 
 #+RESULTS:
-: /home/schnorr/misc/lpaggreg/R/nemo.exe.128tasks.chop1.clustered.counters-only.pjdump.tar.bz2
+: /home/schnorr/misc/lpaggregr-example/nemo.exe.128tasks.chop1.clustered.counters-only.pjdump.tar.bz2
 : nemo.exe.128tasks.chop1.clustered.counters-only.pjdump
 
 #+begin_src shell :results output
-cd ~/misc/lpaggreg/R
+cd ~/misc/lpaggregr-example
 head nemo.exe.128tasks.chop1.clustered.counters-only.pjdump
 du -hs nemo.exe.128tasks.chop1.clustered.counters-only.pjdump
 #+end_src
@@ -298,12 +298,12 @@ Variable, 128.1.128.1, Active hardware counter set, 13.678209, 13.678209, 0.0000
 *** Create the microscopic data using =parsepjdump= and =pjdump2micro=
 
 #+begin_src R :results output :session :exports both
-t <- parsepjdump("~/misc/lpaggreg/R/nemo.exe.128tasks.chop1.clustered.counters-only.pjdump")
+t <- parsepjdump("~/misc/lpaggregr-example/nemo.exe.128tasks.chop1.clustered.counters-only.pjdump")
 #+end_src
 
 #+RESULTS:
 : Warning message:
-: In parsepjdump("~/misc/lpaggreg/R/nemo.exe.128tasks.chop1.clustered.counters-only.pjdump") :
+: In parsepjdump("~/misc/lpaggregr-example/nemo.exe.128tasks.chop1.clustered.counters-only.pjdump") :
 :   NAs introduced by coercion
 
 Check t
