@@ -392,8 +392,7 @@ micro$hierarchy[137]
 We miss coordinates for ~Node~ and the ~value~ from the ~micro~
 table... Let's fake them up.
 
-#+begin_src R :results output graphics :file (org-babel-temp-file
-"figure" ".png") :exports both :width 600 :height 400 :session *R*
+#+begin_src R :results output graphics :file (org-babel-temp-file "figure" ".png") :exports both :width 600 :height 400 :session *R*
 ddf$Partitions %>% filter(Parameter==0.25) %>%
     ggplot(aes(ymin = as.numeric(as.factor(Node)), ymax =
 as.numeric(as.factor(Node))+1,
