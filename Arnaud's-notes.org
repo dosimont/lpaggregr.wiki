@@ -132,7 +132,7 @@ qualplot(odf)
 #+end_src
 
 #+RESULTS:
-[[file:https://raw.githubusercontent.com/wiki/dosimont/lpaggregr/img/arnaud/babel-1586d0Q/figure1586UyF.png]]
+[[https://raw.githubusercontent.com/wiki/dosimont/lpaggregr/img/arnaud/babel-1586d0Q/figure1586UyF.png]]
 
 A few explanations
 - =t= the paje trace
@@ -180,7 +180,7 @@ omacro(odf$Partitions, micro, odf$POpt) %>%
 #+end_src
 
 #+RESULTS:
-[[file:https://raw.githubusercontent.com/wiki/dosimont/lpaggregr/img/arnaud/babel-1586d0Q/figure1586i2e.png]]
+[[https://raw.githubusercontent.com/wiki/dosimont/lpaggregr/img/arnaud/babel-1586d0Q/figure1586i2e.png]]
 
 ***** Going further: spatial aggregation
 
@@ -222,7 +222,7 @@ qualplot(hdf)
 #+end_src
 
 #+RESULTS:
-[[file:https://raw.githubusercontent.com/wiki/dosimont/lpaggregr/img/arnaud/babel-1586d0Q/figure1586vAl.png]]
+[[https://raw.githubusercontent.com/wiki/dosimont/lpaggregr/img/arnaud/babel-1586d0Q/figure1586vAl.png]]
 
 #+begin_src R :results output :session *R* :exports both
 hmacro(hdf$Partitions, micro, hdf$POpt) %>%
@@ -276,7 +276,7 @@ hdf$Qualities$Parameter[7]))
 #+end_src
 
 #+RESULTS:
-[[file:https://raw.githubusercontent.com/wiki/dosimont/lpaggregr/img/arnaud/babel-1586d0Q/figure15867eA.png]]
+[[https://raw.githubusercontent.com/wiki/dosimont/lpaggregr/img/arnaud/babel-1586d0Q/figure15867eA.png]]
 
 May want to use https://github.com/wilkox/treemapify.
 
@@ -294,7 +294,7 @@ place = "centre",
 #+end_src
 
 #+RESULTS:
-[[file:https://raw.githubusercontent.com/wiki/dosimont/lpaggregr/img/arnaud/babel-1586d0Q/figure1586Wmr.png]]
+[[https://raw.githubusercontent.com/wiki/dosimont/lpaggregr/img/arnaud/babel-1586d0Q/figure1586Wmr.png]]
 
 #+begin_src R :results output graphics :file (org-babel-temp-file "figure" ".png") :exports both :width 600 :height 400 :session *R*
 library("treemapify")
@@ -314,7 +314,7 @@ place = "centre",
 #+end_src
 
 #+RESULTS:
-[[file:https://raw.githubusercontent.com/wiki/dosimont/lpaggregr/img/arnaud/babel-1586d0Q/figure1586W7H.png]]
+[[https://raw.githubusercontent.com/wiki/dosimont/lpaggregr/img/arnaud/babel-1586d0Q/figure1586W7H.png]]
 
 
 #+begin_src R :results output graphics :file (org-babel-temp-file "figure" ".png") :exports both :width 600 :height 400 :session *R*
@@ -332,7 +332,7 @@ place = "centre",
 #+end_src
 
 #+RESULTS:
-[[file:https://raw.githubusercontent.com/wiki/dosimont/lpaggregr/img/arnaud/babel-1586d0Q/figure1586JxB.png]]
+[[https://raw.githubusercontent.com/wiki/dosimont/lpaggregr/img/arnaud/babel-1586d0Q/figure1586JxB.png]]
 
 ***** Going further: spatio-temporal aggregation
 
@@ -363,7 +363,7 @@ qualplot(ddf)
 #+end_src
 
 #+RESULTS:
-[[file:https://raw.githubusercontent.com/wiki/dosimont/lpaggregr/img/arnaud/babel-1586d0Q/figure1586jFO.png]]
+[[https://raw.githubusercontent.com/wiki/dosimont/lpaggregr/img/arnaud/babel-1586d0Q/figure1586jFO.png]]
 
 Unfortunately, we miss the ~dmacro~ function. Let's try to somehow
 depict the partition with what we have (little time ahead).
@@ -401,6 +401,6 @@ as.numeric(as.factor(Node))+1,
 #+end_src
 
 #+RESULTS:
-[[file:https://raw.githubusercontent.com/wiki/dosimont/lpaggregr/img/arnaud/babel-1586d0Q/figure1586jMC.png]]
+[[https://raw.githubusercontent.com/wiki/dosimont/lpaggregr/img/arnaud/babel-1586d0Q/figure1586jMC.png]]
 
 Entered on [2018-02-28 mer. 13:14]
