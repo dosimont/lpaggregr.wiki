@@ -117,8 +117,7 @@ List of 4
  $ AUC       : num 0.574
 #+end_example
 
-#+begin_src R :results output graphics :file (org-babel-temp-file
-"figure" ".png") :exports both :width 600 :height 400 :session *R*
+#+begin_src R :results output graphics :file (org-babel-temp-file "figure" ".png") :exports both :width 600 :height 400 :session *R*
 t <- oplot_stacked_state(omacro(odf$Partitions, micro, odf$POpt))
 t;
 #+end_src
@@ -126,8 +125,7 @@ t;
 #+RESULTS:
 [[file:img/arnaud/babel-1586d0Q/figure1586u_d.png]]
 
-#+begin_src R :results output graphics :file (org-babel-temp-file
-"figure" ".png") :exports both :width 600 :height 400 :session *R*
+#+begin_src R :results output graphics :file (org-babel-temp-file "figure" ".png") :exports both :width 600 :height 400 :session *R*
 # ggplot(odf$Qualities,aes(x=Parameter,y=Gain)) + geom_line() +
 geom_line(aes(y=Loss),color="red")
 qualplot(odf)
@@ -173,8 +171,7 @@ omacro(odf$Partitions, micro, odf$POpt) %>%
 # ... with 2,294 more rows
 #+end_example
 
-#+begin_src R :results output graphics :file (org-babel-temp-file
-"figure" ".png") :exports both :width 600 :height 400 :session *R*
+#+begin_src R :results output graphics :file (org-babel-temp-file "figure" ".png") :exports both :width 600 :height 400 :session *R*
 omacro(odf$Partitions, micro, odf$POpt) %>%
     ggplot(aes(xmin=Start, xmax=End+1,
                ymin=as.numeric(Space), ymax=as.numeric(Space)+1,
@@ -220,8 +217,7 @@ List of 4
  $ AUC       : num 0.766
 #+end_example
 
-#+begin_src R :results output graphics :file (org-babel-temp-file
-"figure" ".png") :exports both :width 600 :height 400 :session *R*
+#+begin_src R :results output graphics :file (org-babel-temp-file "figure" ".png") :exports both :width 600 :height 400 :session *R*
 qualplot(hdf)
 #+end_src
 
@@ -274,8 +270,7 @@ hmacro(hdf$Partitions, micro, hdf$POpt) %>%
                     Max.   :0.007405   Max.   :16
 #+end_example
 
-#+begin_src R :results output graphics :file (org-babel-temp-file
-"figure" ".png") :exports both :width 600 :height 400 :session *R*
+#+begin_src R :results output graphics :file (org-babel-temp-file "figure" ".png") :exports both :width 600 :height 400 :session *R*
 hplot_treemap_perfcounter(hmacro(hdf$Partitions, micro,
 hdf$Qualities$Parameter[7]))
 #+end_src
@@ -285,8 +280,7 @@ hdf$Qualities$Parameter[7]))
 
 May want to use https://github.com/wilkox/treemapify.
 
-#+begin_src R :results output graphics :file (org-babel-temp-file
-"figure" ".png") :exports both :width 600 :height 400 :session *R*
+#+begin_src R :results output graphics :file (org-babel-temp-file "figure" ".png") :exports both :width 600 :height 400 :session *R*
 library("treemapify")
 hmacro(hdf$Partitions, micro, hdf$Qualities$Parameter[7]) %>%
     group_by(Space,Type,Parent) %>% summarise(value=sum(value)) %>%
@@ -302,8 +296,7 @@ place = "centre",
 #+RESULTS:
 [[file:/img/arnaud/babel-1586d0Q/figure1586Wmr.png]]
 
-#+begin_src R :results output graphics :file (org-babel-temp-file
-"figure" ".png") :exports both :width 600 :height 400 :session *R*
+#+begin_src R :results output graphics :file (org-babel-temp-file "figure" ".png") :exports both :width 600 :height 400 :session *R*
 library("treemapify")
 hmacro(hdf$Partitions, micro, hdf$Qualities$Parameter[7]) %>%
     group_by(Space,Type,Parent,Size) %>%
@@ -324,8 +317,7 @@ place = "centre",
 [[file:/img/arnaud/babel-1586d0Q/figure1586W7H.png]]
 
 
-#+begin_src R :results output graphics :file (org-babel-temp-file
-"figure" ".png") :exports both :width 600 :height 400 :session *R*
+#+begin_src R :results output graphics :file (org-babel-temp-file "figure" ".png") :exports both :width 600 :height 400 :session *R*
 library("treemapify")
 hmacro(hdf$Partitions, micro, hdf$Qualities$Parameter[7]) %>%
     group_by(Space,Type,Parent,Size) %>%
