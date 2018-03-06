@@ -124,7 +124,7 @@ t;
 #+end_src
 
 #+RESULTS:
-[[file:/img/arnaud/babel-1586d0Q/figure1586u_d.png]]
+[[file:img/arnaud/babel-1586d0Q/figure1586u_d.png]]
 
 #+begin_src R :results output graphics :file (org-babel-temp-file
 "figure" ".png") :exports both :width 600 :height 400 :session *R*
